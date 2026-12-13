@@ -616,6 +616,8 @@ unsafe fn paint(h: HWND) {
         }
         let focused = keys && !IN_SIDE.get() && FOCUS.get() == Some(i);
         let inner = RECT { left: rc.left + sc(4), top: rc.top + sc(3), right: rc.right - sc(4), bottom: rc.bottom - sc(3) };
+        // the whole row first, its chips after: hit() takes the LAST rect under the pointer, so a chip must come later than the row it sits in
+        hits.push((rc, Hit::Row(i)));
         if focused {
             ring(inner, rr(12));
         }
@@ -685,7 +687,6 @@ unsafe fn paint(h: HWND) {
         }
         SelectObject(dc, f_body);
         text(dc, &r.label, RECT { left: lx, right: rx - hint_w, ..rc }, label_c, DT_LEFT);
-        hits.push((rc, Hit::Row(i)));
     }
     RestoreDC(dc, saved);
     let top = sc(TOP - 8); // rows scrolled under the title take no clicks
